@@ -37,18 +37,19 @@
 
   <!-- Surrounding Floaters (Absolute Positioned for now to match strict layout) -->
   
-  <!-- "Open to Work" - Top Left -->
+  <!-- "More" - Top Left -->
   <div class="absolute top-32 left-10 md:left-20 hidden md:block">
-    <Blob radius="50px" className="px-8 py-4 !flex-row items-center gap-4 w-64">
-      <div class="relative flex h-3 w-3">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+    <Blob radius="50px" className="px-8 py-4 !flex-row items-center gap-4 w-64 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group">
+      <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors">
+        <span class="text-xl">ME</span>
       </div>
-      <span class="font-medium text-sm">Open to Work</span>
-      <span class="ml-auto text-xs text-[var(--text-muted)]">Let's talk</span>
+      <div class="flex flex-col">
+        <span class="font-medium text-lg">More</span>
+        <span class="text-xs text-[var(--text-muted)]">About & Contact</span>
+      </div>
     </Blob>
   </div>
-
+  
   <!-- "Toolbox" - Left Side -->
   <div class="absolute bottom-20 left-4 md:left-16 hidden md:block w-64">
     <Blob radius="40% 60% 70% 30% / 50% 60% 30% 60%" className="p-8">
@@ -63,39 +64,44 @@
     </Blob>
   </div>
 
-  <!-- "Nexus Fin" - Top Right -->
+  <!-- "Projects" - Top Right -->
   <div class="absolute top-24 right-4 md:right-16 hidden md:block w-72">
     <Blob radius="60% 40% 30% 70% / 60% 30% 70% 40%" className="p-0 overflow-hidden group h-72 relative">
        <!-- Placeholder for Project Image -->
-       <div class="absolute inset-0 bg-gradient-to-br from-blue-900 to-black opacity-80 group-hover:scale-110 transition-transform duration-700"></div>
-       <div class="absolute inset-0 flex items-center justify-center">
-         <div class="w-32 h-32 rounded-full border border-white/10 flex items-center justify-center">
-            <div class="w-20 h-20 rounded-full border border-[var(--accent-cyan)]/30"></div>
+       <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/40 to-[var(--bg-deep)] opacity-80 group-hover:scale-110 transition-transform duration-700"></div>
+       <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+         <div class="w-16 h-16 rounded-full border border-[var(--accent-cyan)]/30 mb-4 flex items-center justify-center">
+            <span class="text-2xl">⚡</span>
          </div>
+         <h3 class="text-2xl font-bold">Projects</h3>
+         <p class="text-sm text-[var(--text-muted)] mt-2">Explore my recent work</p>
        </div>
        
        <div class="absolute top-4 right-4">
-         <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">↗</div>
-       </div>
-
-       <div class="absolute bottom-6 left-8 z-10">
-         <h3 class="text-xl font-bold">Nexus Fin</h3>
-         <p class="text-xs text-gray-400 mt-1">● Fintech Dashboard</p>
+         <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors">↗</div>
        </div>
     </Blob>
   </div>
 
-  <!-- "Motion Reel" - Bottom Right -->
+  <!-- "Hobbies" - Bottom Right -->
    <div class="absolute bottom-16 right-10 md:right-24 hidden md:block w-64">
-    <Blob radius="30% 70% 70% 30% / 30% 30% 70% 70%" className="p-0 h-64 relative overflow-hidden group">
-      <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10"></div>
-      <!-- Abstract Image Placeholder -->
-      <div class="absolute inset-0 bg-gray-900 group-hover:rotate-3 transition-transform duration-500">
-         <div class="w-full h-full bg-[url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop')] bg-cover bg-center opacity-60 mix-blend-overlay"></div>
+    <Blob radius="30% 70% 70% 30% / 30% 30% 70% 70%" className="p-8 h-64 relative overflow-hidden group flex flex-col justify-between">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
+      
+      <div class="relative z-20">
+        <h3 class="text-[var(--accent-cyan)] font-medium">Hobbies</h3>
       </div>
-      <div class="absolute bottom-6 w-full text-center z-20">
-        <h3 class="font-bold">Motion Reel 2024</h3>
+
+      <div class="relative z-20 grid grid-cols-2 gap-2 mt-4">
+         <span class="text-xs text-[var(--text-muted)]">• Gaming</span>
+         <span class="text-xs text-[var(--text-muted)]">• Sci-Fi</span>
+         <span class="text-xs text-[var(--text-muted)]">• AI Art</span>
+         <span class="text-xs text-[var(--text-muted)]">• Synth</span>
       </div>
+
+       <div class="absolute bottom-[-20px] right-[-20px] opacity-20 group-hover:opacity-40 transition-opacity rotate-12">
+          <span class="text-9xl">🎮</span>
+       </div>
     </Blob>
   </div>
 
