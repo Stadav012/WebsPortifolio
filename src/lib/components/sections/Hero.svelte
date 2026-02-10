@@ -107,13 +107,19 @@
      role="button"
      tabindex="0"
   >
-    <Blob radius="50px" className="px-8 py-4 !flex-row items-center gap-4 w-64 bg-gradient-to-br from-cyan-900 via-blue-900 to-black transition-transform hover:scale-105 cursor-pointer group">
-      <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors">
-        <span class="text-xl">ME</span>
-      </div>
-      <div class="flex flex-col">
-        <span class="font-medium text-lg">More</span>
-        <span class="text-xs text-[var(--text-muted)]">About & Contact</span>
+    <Blob radius="50px" className="px-8 py-4 !flex-row items-center gap-4 w-64 transition-transform hover:scale-105 cursor-pointer group relative overflow-hidden">
+      <!-- Background Layer -->
+      <div class="absolute inset-0 z-0 bg-cover bg-center" style="background-image: linear-gradient(to bottom right, rgba(22, 78, 99, 0.9), rgba(30, 58, 138, 0.9), #000000), url('/images/bg-more.png');"></div>
+
+      <!-- Content -->
+      <div class="relative z-10 flex flex-row items-center gap-4 w-full">
+        <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors">
+            <span class="text-xl">ME</span>
+        </div>
+        <div class="flex flex-col">
+            <span class="font-medium text-lg">More</span>
+            <span class="text-xs text-[var(--text-muted)]">About & Contact</span>
+        </div>
       </div>
     </Blob>
   </div>
@@ -126,15 +132,24 @@
     role="button"
     tabindex="0"
   >
-    <Blob radius="40% 60% 70% 30% / 50% 60% 30% 60%" className="p-8 cursor-pointer bg-gradient-to-bl from-emerald-900 via-teal-900 to-black transition-transform hover:scale-105">
-      <h3 class="text-[var(--accent-cyan)] mb-6 font-medium">Toolbox</h3>
-      <div class="flex flex-wrap gap-2">
-        {#each tools as tool}
-          <span class="glass px-3 py-1 rounded-full text-xs border border-white/5 hover:border-[var(--accent-cyan)]/50 transition-colors cursor-default">
-            {tool}
-          </span>
-        {/each}
-      </div>
+    <Blob 
+        radius="40% 60% 70% 30% / 50% 60% 30% 60%" 
+        className="p-8 cursor-pointer transition-transform hover:scale-105 relative overflow-hidden"
+    >
+        <!-- Background Layer -->
+        <div class="absolute inset-0 z-0 bg-cover bg-center" style="background-image: linear-gradient(to bottom left, rgba(6, 78, 59, 0.9), rgba(19, 78, 74, 0.9), #000000), url('/images/bg-toolbox.png');"></div>
+      
+        <!-- Content -->
+        <div class="relative z-10">
+            <h3 class="text-[var(--accent-cyan)] mb-6 font-medium">Toolbox</h3>
+            <div class="flex flex-wrap gap-2">
+                {#each tools as tool}
+                <span class="glass px-3 py-1 rounded-full text-xs border border-white/5 hover:border-[var(--accent-cyan)]/50 transition-colors cursor-default">
+                    {tool}
+                </span>
+                {/each}
+            </div>
+        </div>
     </Blob>
   </div>
 
@@ -146,9 +161,14 @@
      role="button"
      tabindex="0"
   >
-    <Blob radius="60% 40% 30% 70% / 60% 30% 70% 40%" className="p-0 overflow-hidden group h-72 relative cursor-pointer bg-gradient-to-br from-violet-900 via-indigo-900 to-black transition-transform hover:scale-105">
-       <!-- Placeholder for Project Image -->
-       <div class="absolute inset-0 opacity-30 mix-blend-overlay"></div>
+    <Blob 
+        radius="60% 40% 30% 70% / 60% 30% 70% 40%" 
+        className="p-0 overflow-hidden group h-72 relative cursor-pointer transition-transform hover:scale-105"
+    >
+       <!-- Background Layer -->
+       <div class="absolute inset-0 z-0 bg-cover bg-center" style="background-image: linear-gradient(to bottom right, rgba(76, 29, 149, 0.85), rgba(49, 46, 129, 0.9), #000000), url('/images/bg-projects.png');"></div>
+
+       <!-- Content -->
        <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
          <div class="w-16 h-16 rounded-full border border-[var(--accent-cyan)]/30 mb-4 flex items-center justify-center">
             <span class="text-2xl">⚡</span>
@@ -171,8 +191,12 @@
       role="button"
       tabindex="0"
    >
-    <Blob radius="30% 70% 70% 30% / 30% 30% 70% 70%" className="p-8 h-64 relative overflow-hidden group flex flex-col justify-between cursor-pointer bg-gradient-to-tr from-fuchsia-900 via-purple-900 to-black transition-transform hover:scale-105">
-      <div class="absolute inset-0 opacity-30 mix-blend-overlay"></div>
+    <Blob 
+        radius="30% 70% 70% 30% / 30% 30% 70% 70%" 
+        className="p-8 h-64 relative overflow-hidden group flex flex-col justify-between cursor-pointer transition-transform hover:scale-105"
+    >
+      <!-- Background Layer -->
+      <div class="absolute inset-0 z-0 bg-cover bg-center" style="background-image: linear-gradient(to top right, rgba(112, 26, 117, 0.85), rgba(88, 28, 135, 0.9), #000000), url('/images/bg-hobbies.png');"></div>
       
       <div class="relative z-20">
         <h3 class="text-[var(--accent-cyan)] font-medium">Hobbies</h3>
