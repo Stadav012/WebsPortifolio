@@ -1,17 +1,58 @@
 <script lang="ts">
   import Blob from '$lib/components/ui/Blob.svelte';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { goto } from '$app/navigation';
-  
+
   let tools = ["Three.js", "React", "WebGL", "Tailwind", "Blender", "GSAP"];
   
-  let activeBlob: string | null = null;
+  let isNavigating = false;
+  
+  // Portal State
+  let portalStyle = "";
+  let portalVisible = false;
+  let portalContent = ""; // To optionally carry content over, mainly background color
+  let activeId = "";
 
-  async function handleBlobClick(id: string) {
-    if (activeBlob) return;
-    activeBlob = id;
+  async function handleBlobClick(e: MouseEvent, id: string, colorClass: string) {
+    if (isNavigating) return;
+    isNavigating = true;
+    activeId = id;
     
-    // Wait for animation to complete (match duration-700)
+    // 1. Measure the clicked element
+    const target = (e.currentTarget as HTMLElement).querySelector('.blob-container') as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    
+    // 2. Set initial portal state to match the blob exactly
+    // We use formatted css string for the style
+    portalStyle = `
+        top: ${rect.top}px;
+        left: ${rect.left}px;
+        width: ${rect.width}px;
+        height: ${rect.height}px;
+        border-radius: ${getComputedStyle(target).borderRadius};
+        background-color: ${getComputedStyle(target).backgroundColor};
+        background-image: ${getComputedStyle(target).backgroundImage};
+    `;
+    portalVisible = true;
+    
+    // 3. Force reflow/tick to ensure initial state is rendered
+    await tick();
+
+    // 4. Animate to full screen
+    // We utilize a slight delay to allow the browser to register the initial Frame
+    setTimeout(() => {
+        portalStyle = `
+            top: 0px;
+            left: 0px;
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0px;
+            background-color: ${getComputedStyle(target).backgroundColor};
+            background-image: ${getComputedStyle(target).backgroundImage};
+        `;
+    }, 20);
+
+    // 5. Navigate after animation
     setTimeout(() => {
         goto(`/${id}`);
     }, 800);
@@ -20,8 +61,16 @@
 
 <section class="min-h-screen relative flex items-center justify-center p-4 md:p-10 overflow-hidden">
   
+  <!-- Portal Overlay (The smooth transition layer) -->
+  {#if portalVisible}
+      <div 
+        class="fixed z-50 transition-all duration-700 ease-[cubic-bezier(0.87,0,0.13,1)] pointer-events-none"
+        style="{portalStyle}"
+      ></div>
+  {/if}
+
   <!-- Central Hero Blob -->
-  <div class="relative z-10 max-w-4xl w-full text-center transition-opacity duration-500 {activeBlob ? 'opacity-0 pointer-events-none' : 'opacity-100'}">
+  <div class="relative z-10 max-w-4xl w-full text-center transition-opacity duration-300 {isNavigating ? 'opacity-0 scale-95' : 'opacity-100'}">
     <Blob className="p-12 md:p-24 bg-[var(--surface-blob)] relative mx-auto" radius="var(--radius-blob-2)">
       
       <div class="absolute top-10 left-1/2 -translate-x-1/2">
@@ -47,53 +96,41 @@
 
     </Blob>
   </div>
-
-  <!-- Surrounding Floaters (Absolute Positioned for now to match strict layout) -->
+  
+  <!-- Surrounding Floaters -->
   
   <!-- "More" - Top Left -->
   <div 
-     class="absolute transition-all duration-700 ease-in-out z-20
-     {activeBlob === 'more' ? 'fixed inset-0 w-screen h-screen rounded-none top-0 left-0 bg-[var(--surface-blob)] flex items-center justify-center' : 'top-32 left-10 md:left-20 hidden md:block'}
-     {activeBlob && activeBlob !== 'more' ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}
-     "
-     on:click={() => handleBlobClick('more')}
-     on:keydown={(e) => e.key === 'Enter' && handleBlobClick('more')}
+     class="absolute top-32 left-10 md:left-20 hidden md:block transition-all duration-500 {isNavigating ? 'opacity-0 scale-50' : ''}"
+     on:click={(e) => handleBlobClick(e, 'more', 'bg-[var(--surface-blob)]')}
+     on:keydown={(e) => e.key === 'Enter' && handleBlobClick(e as any, 'more', '')}
      role="button"
      tabindex="0"
   >
-    <Blob 
-      radius={activeBlob === 'more' ? '0' : '50px'} 
-      className="px-8 py-4 !flex-row items-center gap-4 w-64 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group {activeBlob === 'more' ? '!w-full !h-full !rounded-none justify-center' : ''}"
-    >
-      <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors {activeBlob === 'more' ? 'scale-150' : ''}">
+    <Blob radius="50px" className="px-8 py-4 !flex-row items-center gap-4 w-64 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group">
+      <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors">
         <span class="text-xl">ME</span>
       </div>
-      <div class="flex flex-col {activeBlob === 'more' ? 'items-center' : ''}">
-        <span class="font-medium text-lg {activeBlob === 'more' ? 'text-4xl' : ''}">More</span>
-        <span class="text-xs text-[var(--text-muted)] {activeBlob === 'more' ? 'hidden' : ''}">About & Contact</span>
+      <div class="flex flex-col">
+        <span class="font-medium text-lg">More</span>
+        <span class="text-xs text-[var(--text-muted)]">About & Contact</span>
       </div>
     </Blob>
   </div>
   
   <!-- "Toolbox" - Left Side -->
   <div 
-    class="absolute transition-all duration-700 ease-in-out z-20
-    {activeBlob === 'toolbox' ? 'fixed inset-0 w-screen h-screen rounded-none top-0 left-0 bg-[var(--surface-blob)] flex items-center justify-center' : 'bottom-20 left-4 md:left-16 hidden md:block w-64'}
-    {activeBlob && activeBlob !== 'toolbox' ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}
-    "
-    on:click={() => handleBlobClick('toolbox')} 
-    on:keydown={(e) => e.key === 'Enter' && handleBlobClick('toolbox')}
+    class="absolute bottom-20 left-4 md:left-16 hidden md:block w-64 transition-all duration-500 {isNavigating ? 'opacity-0 scale-50' : ''}"
+    on:click={(e) => handleBlobClick(e, 'toolbox', 'bg-[var(--surface-blob)]')} 
+    on:keydown={(e) => e.key === 'Enter' && handleBlobClick(e as any, 'toolbox', '')}
     role="button"
     tabindex="0"
   >
-    <Blob 
-        radius={activeBlob === 'toolbox' ? '0' : '40% 60% 70% 30% / 50% 60% 30% 60%'} 
-        className="p-8 cursor-pointer hover:bg-[var(--surface-hover)] transition-colors {activeBlob === 'toolbox' ? '!w-full !h-full !rounded-none flex flex-col items-center justify-center' : ''}"
-    >
-      <h3 class="text-[var(--accent-cyan)] mb-6 font-medium {activeBlob === 'toolbox' ? 'text-6xl mb-10' : ''}">Toolbox</h3>
-      <div class="flex flex-wrap gap-2 {activeBlob === 'toolbox' ? 'justify-center max-w-2xl gap-4' : ''}">
+    <Blob radius="40% 60% 70% 30% / 50% 60% 30% 60%" className="p-8 cursor-pointer hover:bg-[var(--surface-hover)] transition-colors">
+      <h3 class="text-[var(--accent-cyan)] mb-6 font-medium">Toolbox</h3>
+      <div class="flex flex-wrap gap-2">
         {#each tools as tool}
-          <span class="glass px-3 py-1 rounded-full text-xs border border-white/5 hover:border-[var(--accent-cyan)]/50 transition-colors cursor-default {activeBlob === 'toolbox' ? 'text-xl px-6 py-3' : ''}">
+          <span class="glass px-3 py-1 rounded-full text-xs border border-white/5 hover:border-[var(--accent-cyan)]/50 transition-colors cursor-default">
             {tool}
           </span>
         {/each}
@@ -103,30 +140,24 @@
 
   <!-- "Projects" - Top Right -->
   <div 
-     class="absolute transition-all duration-700 ease-in-out z-20
-     {activeBlob === 'projects' ? 'fixed inset-0 w-screen h-screen rounded-none top-0 left-0 bg-[var(--bg-deep)]' : 'top-24 right-4 md:right-16 hidden md:block w-72'}
-     {activeBlob && activeBlob !== 'projects' ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}
-     "
-     on:click={() => handleBlobClick('projects')}
-     on:keydown={(e) => e.key === 'Enter' && handleBlobClick('projects')}
+     class="absolute top-24 right-4 md:right-16 hidden md:block w-72 transition-all duration-500 {isNavigating ? 'opacity-0 scale-50' : ''}"
+     on:click={(e) => handleBlobClick(e, 'projects', 'bg-gradient-to-br from-indigo-900/40 to-black')}
+     on:keydown={(e) => e.key === 'Enter' && handleBlobClick(e as any, 'projects', '')}
      role="button"
      tabindex="0"
   >
-    <Blob 
-        radius={activeBlob === 'projects' ? '0' : '60% 40% 30% 70% / 60% 30% 70% 40%'} 
-        className="p-0 overflow-hidden group h-72 relative cursor-pointer {activeBlob === 'projects' ? '!w-full !h-full !rounded-none' : ''}"
-    >
+    <Blob radius="60% 40% 30% 70% / 60% 30% 70% 40%" className="p-0 overflow-hidden group h-72 relative cursor-pointer">
        <!-- Placeholder for Project Image -->
-       <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/40 to-[var(--bg-deep)] opacity-80 group-hover:scale-110 transition-transform duration-700 {activeBlob === 'projects' ? 'opacity-100 scale-110' : ''}"></div>
+       <div class="absolute inset-0 bg-gradient-to-br from-indigo-900/40 to-[var(--bg-deep)] opacity-80 group-hover:scale-110 transition-transform duration-700"></div>
        <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-         <div class="w-16 h-16 rounded-full border border-[var(--accent-cyan)]/30 mb-4 flex items-center justify-center transition-all duration-500 {activeBlob === 'projects' ? 'scale-150 mb-8' : ''}">
+         <div class="w-16 h-16 rounded-full border border-[var(--accent-cyan)]/30 mb-4 flex items-center justify-center">
             <span class="text-2xl">⚡</span>
          </div>
-         <h3 class="text-2xl font-bold transition-all duration-500 {activeBlob === 'projects' ? 'text-6xl' : ''}">Projects</h3>
-         <p class="text-sm text-[var(--text-muted)] mt-2 {activeBlob === 'projects' ? 'text-xl mt-4' : ''}">Explore my recent work</p>
+         <h3 class="text-2xl font-bold">Projects</h3>
+         <p class="text-sm text-[var(--text-muted)] mt-2">Explore my recent work</p>
        </div>
        
-       <div class="absolute top-4 right-4 transition-opacity {activeBlob === 'projects' ? 'opacity-0' : ''}">
+       <div class="absolute top-4 right-4">
          <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-[var(--accent-cyan)] group-hover:text-[var(--bg-deep)] transition-colors">↗</div>
        </div>
     </Blob>
@@ -134,33 +165,27 @@
 
   <!-- "Hobbies" - Bottom Right -->
    <div 
-      class="absolute transition-all duration-700 ease-in-out z-20
-      {activeBlob === 'hobbies' ? 'fixed inset-0 w-screen h-screen rounded-none top-0 left-0 bg-[var(--bg-deep)]' : 'bottom-16 right-10 md:right-24 hidden md:block w-64'}
-      {activeBlob && activeBlob !== 'hobbies' ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}
-      "
-      on:click={() => handleBlobClick('hobbies')}
-      on:keydown={(e) => e.key === 'Enter' && handleBlobClick('hobbies')}
+      class="absolute bottom-16 right-10 md:right-24 hidden md:block w-64 transition-all duration-500 {isNavigating ? 'opacity-0 scale-50' : ''}"
+      on:click={(e) => handleBlobClick(e, 'hobbies', 'bg-black')}
+      on:keydown={(e) => e.key === 'Enter' && handleBlobClick(e as any, 'hobbies', '')}
       role="button"
       tabindex="0"
    >
-    <Blob 
-        radius={activeBlob === 'hobbies' ? '0' : '30% 70% 70% 30% / 30% 30% 70% 70%'} 
-        className="p-8 h-64 relative overflow-hidden group flex flex-col justify-between cursor-pointer {activeBlob === 'hobbies' ? '!w-full !h-full !rounded-none justify-center items-center' : ''}"
-    >
-      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10 {activeBlob === 'hobbies' ? 'opacity-90' : ''}"></div>
+    <Blob radius="30% 70% 70% 30% / 30% 30% 70% 70%" className="p-8 h-64 relative overflow-hidden group flex flex-col justify-between cursor-pointer">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
       
-      <div class="relative z-20 transition-all duration-500 {activeBlob === 'hobbies' ? 'scale-150 mb-8' : ''}">
-        <h3 class="text-[var(--accent-cyan)] font-medium {activeBlob === 'hobbies' ? 'text-4xl' : ''}">Hobbies</h3>
+      <div class="relative z-20">
+        <h3 class="text-[var(--accent-cyan)] font-medium">Hobbies</h3>
       </div>
 
-      <div class="relative z-20 grid grid-cols-2 gap-2 mt-4 {activeBlob === 'hobbies' ? 'gap-8 mt-10' : ''}">
-         <span class="text-xs text-[var(--text-muted)] {activeBlob === 'hobbies' ? 'text-xl' : ''}">• Gaming</span>
-         <span class="text-xs text-[var(--text-muted)] {activeBlob === 'hobbies' ? 'text-xl' : ''}">• Sci-Fi</span>
-         <span class="text-xs text-[var(--text-muted)] {activeBlob === 'hobbies' ? 'text-xl' : ''}">• AI Art</span>
-         <span class="text-xs text-[var(--text-muted)] {activeBlob === 'hobbies' ? 'text-xl' : ''}">• Synth</span>
+      <div class="relative z-20 grid grid-cols-2 gap-2 mt-4">
+         <span class="text-xs text-[var(--text-muted)]">• Gaming</span>
+         <span class="text-xs text-[var(--text-muted)]">• Sci-Fi</span>
+         <span class="text-xs text-[var(--text-muted)]">• AI Art</span>
+         <span class="text-xs text-[var(--text-muted)]">• Synth</span>
       </div>
 
-       <div class="absolute bottom-[-20px] right-[-20px] opacity-20 group-hover:opacity-40 transition-opacity rotate-12 {activeBlob === 'hobbies' ? 'scale-150 opacity-10' : ''}">
+       <div class="absolute bottom-[-20px] right-[-20px] opacity-20 group-hover:opacity-40 transition-opacity rotate-12">
           <span class="text-9xl">🎮</span>
        </div>
     </Blob>
