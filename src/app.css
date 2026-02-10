@@ -36,6 +36,24 @@
   box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
 }
 
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient {
+  animation: gradient 6s ease infinite;
+}
+
 /* Text Selection */
 ::selection {
   background: var(--color-accent-cyan);

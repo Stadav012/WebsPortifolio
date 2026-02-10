@@ -71,27 +71,35 @@
 
   <!-- Central Hero Blob -->
   <div class="relative z-10 max-w-4xl w-full text-center transition-opacity duration-300 {isNavigating ? 'opacity-0 scale-95' : 'opacity-100'}">
-    <Blob className="p-12 md:p-24 bg-[var(--surface-blob)] relative mx-auto" radius="var(--radius-blob-2)">
+    <Blob className="p-12 md:p-24 relative mx-auto overflow-hidden" radius="var(--radius-blob-2)">
       
-      <div class="absolute top-10 left-1/2 -translate-x-1/2">
-        <span class="glass px-4 py-1.5 rounded-full text-xs uppercase tracking-widest text-[var(--accent-cyan)] border border-[var(--accent-cyan)]/20">
-          Creative Developer
-        </span>
-      </div>
+      <!-- Background Layer -->
+      <div class="absolute inset-0 z-0 bg-cover bg-center" style="background-image: linear-gradient(to bottom, rgba(2, 44, 34, 0.85), rgba(17, 24, 39, 0.9), #000000), url('/images/bg-hero-center.png');"></div>
 
-      <h1 class="text-6xl md:text-8xl mb-4 leading-tight">
-        <span class="block">Digital</span>
-        <span class="block text-[var(--accent-cyan)]">Alchemist</span>
-      </h1>
-      
-      <p class="text-[var(--text-muted)] max-w-lg mx-auto text-lg md:text-xl leading-relaxed mt-6">
-        Crafting organic digital experiences that bridge the gap between human intuition and code.
-      </p>
+      <!-- Content -->
+      <div class="relative z-10 flex flex-col items-center">
+          <div class="mb-6">
+            <span class="glass px-5 py-2 rounded-full text-xs font-medium uppercase tracking-widest text-[var(--accent-cyan)] border border-[var(--accent-cyan)]/30 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+              Creative Developer
+            </span>
+          </div>
 
-      <div class="mt-10">
-         <button class="w-12 h-12 rounded-full bg-[var(--accent-cyan)] text-[var(--bg-deep)] flex items-center justify-center mx-auto hover:scale-110 transition-transform">
-           ↓
-         </button>
+          <h1 class="text-6xl md:text-8xl mb-6 leading-tight font-display">
+            <span class="block text-white drop-shadow-lg">Digital</span>
+            <span class="block bg-gradient-to-r from-[var(--accent-cyan)] via-teal-200 to-[var(--accent-cyan)] bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient">
+                Alchemist
+            </span>
+          </h1>
+          
+          <p class="text-gray-300 max-w-lg mx-auto text-lg md:text-xl leading-relaxed font-light">
+            Crafting organic digital experiences that bridge the gap between human intuition and code.
+          </p>
+
+          <div class="mt-10">
+             <button class="w-14 h-14 rounded-full bg-[var(--accent-cyan)] text-[var(--bg-deep)] flex items-center justify-center mx-auto hover:scale-110 hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] transition-all duration-300">
+               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+             </button>
+          </div>
       </div>
 
     </Blob>
